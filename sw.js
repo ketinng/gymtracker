@@ -1,5 +1,5 @@
 // GymTrack service worker - enables offline use
-const CACHE = 'gymtrack-v1';
+const CACHE = 'gymtrack-v2';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

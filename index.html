@@ -96,8 +96,9 @@
     <div class="sub" id="headerSub">Your workout log</div>
   </div>
   <div class="row" style="flex:0 0 auto;">
-    <button class="btn small secondary" onclick="exportData()">Export</button>
-    <button class="btn small secondary" onclick="document.getElementById('importFile').click()">Import</button>
+    <button class="btn small secondary" id="langBtn" onclick="toggleLang()">UK</button>
+    <button class="btn small secondary" data-i18n="export" onclick="exportData()">Export</button>
+    <button class="btn small secondary" data-i18n="importBtn" onclick="document.getElementById('importFile').click()">Import</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
   </div>
 </header>
@@ -106,11 +107,11 @@
   <!-- ============ WORKOUT TAB ============ -->
   <section id="view-workout" class="view active">
     <div class="card">
-      <h2>Quick start</h2>
-      <label>Search or add exercise name</label>
+      <h2 data-i18n="quickStart">Quick start</h2>
+      <label data-i18n="searchLabel">Search or add exercise name</label>
       <div class="row">
-        <input id="exerciseSearch" placeholder="e.g. Bench Press, Leg Press..." autocomplete="off">
-        <button class="btn small secondary" style="flex:0 0 auto" onclick="addCustomExercise()">+ Add</button>
+        <input id="exerciseSearch" data-i18n-ph="searchPh" placeholder="e.g. Bench Press, Leg Press..." autocomplete="off">
+        <button class="btn small secondary" style="flex:0 0 auto" data-i18n="addBtn" onclick="addCustomExercise()">+ Add</button>
       </div>
       <div id="exerciseChips" style="margin-top:10px;"></div>
     </div>
@@ -118,19 +119,19 @@
     <div class="card" id="sessionCard" style="display:none">
       <h2 id="sessionTitle">Session</h2>
       <div class="set-summary" id="lastTimeSummary" style="margin-bottom:8px;"></div>
-      <label>Sets &nbsp;<small>(weight kg × reps)</small></label>
+      <label data-i18n="setsLabel">Sets &nbsp;<small>(weight kg × reps)</small></label>
       <div id="setsContainer"></div>
       <div class="row" style="margin-top:6px;">
-        <button class="btn secondary" onclick="addSetRow()">+ Add set</button>
-        <button class="btn" onclick="saveWorkout()">Save workout ✓</button>
+        <button class="btn secondary" data-i18n="addSet" onclick="addSetRow()">+ Add set</button>
+        <button class="btn" data-i18n="saveWorkoutBtn" onclick="saveWorkout()">Save workout ✓</button>
       </div>
-      <label style="margin-top:12px">Notes (seat height, feeling, machine #...)</label>
-      <textarea id="workoutNotes" placeholder="e.g. seat at 5, foot on 3rd notch"></textarea>
-      <button class="btn danger" onclick="cancelSession()">Cancel session</button>
+      <label style="margin-top:12px" data-i18n="notesLabel">Notes (seat height, feeling, machine #...)</label>
+      <textarea id="workoutNotes" data-i18n-ph="notesPh" placeholder="e.g. seat at 5, foot on 3rd notch"></textarea>
+      <button class="btn danger" data-i18n="cancelBtn" onclick="cancelSession()">Cancel session</button>
     </div>
 
     <div class="card">
-      <h2>My exercises</h2>
+      <h2 data-i18n="myExercises">My exercises</h2>
       <div id="exerciseLibrary"></div>
     </div>
   </section>
@@ -138,7 +139,7 @@
   <!-- ============ HISTORY TAB ============ -->
   <section id="view-history" class="view">
     <div class="card">
-      <h2>Workout history</h2>
+      <h2 data-i18n="workoutHistory">Workout history</h2>
       <div id="historyList"></div>
     </div>
   </section>
@@ -146,22 +147,22 @@
   <!-- ============ BODY TAB ============ -->
   <section id="view-body" class="view">
     <div class="card">
-      <h2>Log body weight</h2>
+      <h2 data-i18n="logWeightTitle">Log body weight</h2>
       <div class="row">
-        <input id="bodyWeightInput" type="number" step="0.1" inputmode="decimal" placeholder="Weight (kg)">
-        <button class="btn" style="flex:0 0 auto;width:auto;white-space:nowrap" onclick="logBodyWeight()">Log ✓</button>
+        <input id="bodyWeightInput" type="number" step="0.1" inputmode="decimal" data-i18n-ph="weightPh" placeholder="Weight (kg)">
+        <button class="btn" style="flex:0 0 auto;width:auto;white-space:nowrap" data-i18n="logBtn" onclick="logBodyWeight()">Log ✓</button>
       </div>
       <div class="stat-grid" style="margin-top:12px;">
-        <div class="stat"><div class="val" id="statCurrent">–</div><div class="lbl">Current</div></div>
-        <div class="stat"><div class="val" id="statChange">–</div><div class="lbl">Change (30d)</div></div>
+        <div class="stat"><div class="val" id="statCurrent">–</div><div class="lbl" data-i18n="current">Current</div></div>
+        <div class="stat"><div class="val" id="statChange">–</div><div class="lbl" data-i18n="change30">Change (30d)</div></div>
       </div>
     </div>
     <div class="card">
-      <h2>Progress</h2>
+      <h2 data-i18n="progress">Progress</h2>
       <canvas id="weightChart"></canvas>
     </div>
     <div class="card">
-      <h2>Log entries</h2>
+      <h2 data-i18n="entries">Log entries</h2>
       <div id="bodyList"></div>
     </div>
   </section>
@@ -169,29 +170,29 @@
   <!-- ============ MACHINES TAB ============ -->
   <section id="view-machines" class="view">
     <div class="card">
-      <h2>Add machine / position</h2>
-      <label>Name</label>
-      <input id="machineName" placeholder="e.g. Leg Press, Cable Machine #3">
+      <h2 data-i18n="addMachineTitle">Add machine / position</h2>
+      <label data-i18n="nameLabel">Name</label>
+      <input id="machineName" data-i18n-ph="machinePh" placeholder="e.g. Leg Press, Cable Machine #3">
       <div class="row">
-        <div><label>Seat height</label><input id="machineSeat" type="text" inputmode="decimal" placeholder="e.g. 5"></div>
-        <div><label>Other setting</label><input id="machineSetting" type="text" placeholder="e.g. stack 4"></div>
+        <div><label data-i18n="seatLabel">Seat height</label><input id="machineSeat" type="text" inputmode="decimal" placeholder="e.g. 5"></div>
+        <div><label data-i18n="settingLabel">Other setting</label><input id="machineSetting" type="text" data-i18n-ph="settingPh" placeholder="e.g. stack 4"></div>
       </div>
-      <label>Notes</label>
-      <textarea id="machineNotes" placeholder="e.g. best position: seat 5, foot on middle notch"></textarea>
-      <button class="btn" onclick="saveMachine()">Save machine ✓</button>
+      <label data-i18n="notesLabel">Notes (seat height, feeling, machine #...)</label>
+      <textarea id="machineNotes" data-i18n-ph="machineNotesPh" placeholder="e.g. best position: seat 5, foot on middle notch"></textarea>
+      <button class="btn" data-i18n="saveMachineBtn" onclick="saveMachine()">Save machine ✓</button>
     </div>
     <div class="card">
-      <h2>My machines & positions</h2>
+      <h2 data-i18n="myMachines">My machines & positions</h2>
       <div id="machineList"></div>
     </div>
   </section>
 </main>
 
 <nav class="tabbar">
-  <button class="active" data-view="workout" onclick="switchTab('workout')"><span class="ico">🏋️</span>Workout</button>
-  <button data-view="history" onclick="switchTab('history')"><span class="ico">📅</span>History</button>
-  <button data-view="body" onclick="switchTab('body')"><span class="ico">⚖️</span>Body</button>
-  <button data-view="machines" onclick="switchTab('machines')"><span class="ico">⚙️</span>Machines</button>
+  <button class="active" data-view="workout" onclick="switchTab('workout')"><span class="ico">🏋️</span><span data-i18n="tabWorkout">Workout</span></button>
+  <button data-view="history" onclick="switchTab('history')"><span class="ico">📅</span><span data-i18n="tabHistory">History</span></button>
+  <button data-view="body" onclick="switchTab('body')"><span class="ico">⚖️</span><span data-i18n="tabBody">Body</span></button>
+  <button data-view="machines" onclick="switchTab('machines')"><span class="ico">⚙️</span><span data-i18n="tabMachines">Machines</span></button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -207,6 +208,69 @@ const DB = {
   get(key, def){ try{ return JSON.parse(localStorage.getItem('gt_'+key)) ?? def; }catch(e){ return def; } },
   set(key, val){ localStorage.setItem('gt_'+key, JSON.stringify(val)); }
 };
+
+/* ================= I18N ================= */
+let lang = DB.get('lang', null) || ((navigator.language||'en').toLowerCase().startsWith('uk') ? 'uk' : 'en');
+const STR = {
+  en: {
+    tabWorkout:'Workout', tabHistory:'History', tabBody:'Body', tabMachines:'Machines',
+    subWorkout:'Your workout log', subHistory:'Past workouts', subBody:'Track your progress', subMachines:'Seat heights & settings',
+    appTitle:'GymTrack',
+    export:'Export', importBtn:'Import',
+    quickStart:'Quick start', searchLabel:'Search or add exercise name', searchPh:'e.g. Bench Press, Leg Press...', addBtn:'+ Add',
+    setsLabel:'Sets &nbsp;<small>(weight kg × reps)</small>', addSet:'+ Add set', saveWorkoutBtn:'Save workout ✓',
+    notesLabel:'Notes (seat height, feeling, machine #...)', notesPh:'e.g. seat at 5, foot on 3rd notch', cancelBtn:'Cancel session',
+    myExercises:'My exercises', workoutHistory:'Workout history',
+    logWeightTitle:'Log body weight', weightPh:'Weight (kg)', logBtn:'Log ✓', current:'Current', change30:'Change (30d)',
+    progress:'Progress', entries:'Log entries',
+    addMachineTitle:'Add machine / position', nameLabel:'Name', machinePh:'e.g. Leg Press, Cable Machine #3',
+    seatLabel:'Seat height', settingLabel:'Other setting', settingPh:'e.g. stack 4', machineNotesPh:'e.g. best position: seat 5, foot on middle notch', saveMachineBtn:'Save machine ✓',
+    myMachines:'My machines & positions',
+    noMatches:'No matches — tap "+ Add" to create "<b>{q}</b>"', noExercises:'No exercises yet', noWorkouts:'No workouts logged yet', noEntries:'No entries yet', noMachines:'No machines saved yet',
+    kgUnit:'kg', kgPh:'kg', repsPh:'reps', kgBadge:'{n} kg vol', sessionsBadge:'{n} sessions', sessionsBadge1:'1 session',
+    confirmDelete:'"{name}" has {n} logged sessions. Delete exercise anyway? (History is kept)',
+    firstTime:'First time logging this exercise 💪', lastTime:'Last time ({d}): ',
+    typeNameFirst:'Type a name first', alreadyExists:'Already exists — opening it', added:'Added "{n}"',
+    needSet:'Add at least one set', savedWorkout:'Workout saved ✓', invalidWeight:'Enter a valid weight', loggedKg:'Logged {n} kg ✓',
+    chartOneMore:'Log one more entry to see the trend', chartLog:'Log your weight to see the trend',
+    machineNameReq:'Enter a machine name', machineSaved:'Machine saved ✓', seatMeta:'Seat height: ', settingMeta:'Setting: ',
+    backupDownloaded:'Backup downloaded', backupImported:'Backup imported ✓', badBackup:'Invalid backup file'
+  },
+  uk: {
+    tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
+    subWorkout:'Журнал ваших тренувань', subHistory:'Минулі тренування', subBody:'Ваш прогрес', subMachines:'Висоти сидінь та налаштування',
+    appTitle:'GymTrack',
+    export:'Експорт', importBtn:'Імпорт',
+    quickStart:'Швидкий старт', searchLabel:'Пошук або назва нової вправи', searchPh:'напр. Жим лежачи, Жим ногами...', addBtn:'+ Додати',
+    setsLabel:'Підходи &nbsp;<small>(вага кг × повторення)</small>', addSet:'+ Додати підхід', saveWorkoutBtn:'Зберегти ✓',
+    notesLabel:'Нотатки (висота сидіння, відчуття, тренажер №...)', notesPh:'напр. сидіння 5, нога на 3-му висотнику', cancelBtn:'Скасувати',
+    myExercises:'Мої вправи', workoutHistory:'Історія тренувань',
+    logWeightTitle:'Записати вагу тіла', weightPh:'Вага (кг)', logBtn:'Записати ✓', current:'Поточна', change30:'Зміна за 30 дн',
+    progress:'Прогрес', entries:'Записи',
+    addMachineTitle:'Додати тренажер / положення', nameLabel:'Назва', machinePh:'напр. Жим ногами, Блок №3',
+    seatLabel:'Висота сидіння', settingLabel:'Інше налаштування', settingPh:'напр. стек 4', machineNotesPh:'напр. зручно: сидіння 5, нога на середньому висотнику', saveMachineBtn:'Зберегти ✓',
+    myMachines:'Мої тренажери та положення',
+    noMatches:'Нічого не знайдено — натисніть "+ Додати", щоб створити "<b>{q}</b>"', noExercises:'Ще немає вправ', noWorkouts:'Ще немає записів тренувань', noEntries:'Ще немає записів', noMachines:'Ще немає збережених тренажерів',
+    kgUnit:'кг', kgPh:'кг', repsPh:'повтор.', kgBadge:'{n} кг (обсяг)', sessionsBadge:'{n} тренувань', sessionsBadge1:'1 тренування',
+    confirmDelete:'"{name}" має {n} записів тренувань. Все одно видалити вправу? (Історія збережеться)',
+    firstTime:'Перше тренування цієї вправи 💪', lastTime:'Останній раз ({d}): ',
+    typeNameFirst:'Спочатку введіть назву', alreadyExists:'Вже існує — відкриваю', added:'Додано "{n}"',
+    needSet:'Додайте хоча б один підхід', savedWorkout:'Тренування збережено ✓', invalidWeight:'Введіть коректну вагу', loggedKg:'Записано {n} кг ✓',
+    chartOneMore:'Запишіть ще один запис, щоб побачити динаміку', chartLog:'Запишіть вагу, щоб побачити динаміку',
+    machineNameReq:'Введіть назву тренажера', machineSaved:'Тренажер збережено ✓', seatMeta:'Висота сидіння: ', settingMeta:'Налаштування: ',
+    backupDownloaded:'Резервну копію завантажено', backupImported:'Резервну копію імпортовано ✓', badBackup:'Невірний файл резервної копії'
+  }
+};
+function t(key){ return STR[lang][key] ?? key; }
+function toggleLang(){ lang = lang==='en' ? 'uk' : 'en'; DB.set('lang', lang); applyLang(); }
+function applyLang(){
+  document.documentElement.lang = lang==='uk' ? 'uk' : 'en';
+  const lb = document.getElementById('langBtn'); if(lb) lb.textContent = lang==='uk' ? 'EN' : 'УКР';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{ el.innerHTML = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ el.placeholder = t(el.dataset.i18nPh); });
+  const active = document.querySelector('.tabbar button.active');
+  if(active) switchTab(active.dataset.view);
+}
 
 let exercises  = DB.get('exercises', null) || [
   "Bench Press","Incline Bench Press","Squat","Deadlift","Lat Pulldown","Seated Row",
@@ -226,17 +290,17 @@ function toast(msg){
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
-function fmtDate(d){ return new Date(d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}); }
+function fmtDate(d){ return new Date(d).toLocaleDateString(lang==='uk'?'uk-UA':undefined,{day:'numeric',month:'short',year:'numeric'}); }
 
 /* ================= TABS ================= */
-const titles = {workout:["GymTrack","Your workout log"], history:["History","Past workouts"],
-  body:["Body weight","Track your progress"], machines:["Machines","Seat heights & settings"]};
+const titles = {workout:['appTitle','subWorkout'], history:['tabHistory','subHistory'],
+  body:['tabBody','subBody'], machines:['tabMachines','subMachines']};
 function switchTab(v){
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   document.getElementById('view-'+v).classList.add('active');
-  document.getElementById('headerTitle').textContent = titles[v][0];
-  document.getElementById('headerSub').textContent = titles[v][1];
+  document.getElementById('headerTitle').textContent = t(titles[v][0]);
+  document.getElementById('headerSub').textContent = t(titles[v][1]);
   if(v==='history') renderHistory();
   if(v==='body') renderBody();
   if(v==='machines') renderMachines();
@@ -248,7 +312,7 @@ function renderExerciseChips(filter=''){
   const box = document.getElementById('exerciseChips');
   const f = filter.trim().toLowerCase();
   const list = exercises.filter(e=>!f || e.toLowerCase().includes(f));
-  box.innerHTML = list.length ? '' : '<div class="empty">No matches — tap "+ Add" to create "<b>'+escapeHtml(filter)+'</b>"</div>';
+  box.innerHTML = list.length ? '' : '<div class="empty">'+t('noMatches').replace('{q}', escapeHtml(filter))+'</div>';
   list.forEach(name=>{
     const c = document.createElement('span');
     c.className = 'chip' + (session && session.exercise===name ? ' selected' : '');
@@ -260,26 +324,27 @@ function renderExerciseChips(filter=''){
 function addCustomExercise(){
   const inp = document.getElementById('exerciseSearch');
   const name = inp.value.trim();
-  if(!name){ toast('Type a name first'); return; }
-  if(exercises.some(e=>e.toLowerCase()===name.toLowerCase())){ toast('Already exists — opening it'); startSession(exercises.find(e=>e.toLowerCase()===name.toLowerCase())); return; }
+  if(!name){ toast(t('typeNameFirst')); return; }
+  if(exercises.some(e=>e.toLowerCase()===name.toLowerCase())){ toast(t('alreadyExists')); startSession(exercises.find(e=>e.toLowerCase()===name.toLowerCase())); return; }
   exercises.push(name); exercises.sort((a,b)=>a.localeCompare(b));
   DB.set('exercises', exercises); inp.value='';
   renderExerciseChips(''); renderExerciseLibrary();
-  toast('Added "'+name+'"');
+  toast(t('added').replace('{n}', name));
 }
 function renderExerciseLibrary(){
   const box = document.getElementById('exerciseLibrary');
   box.innerHTML='';
-  if(!exercises.length){ box.innerHTML='<div class="empty">No exercises yet</div>'; return; }
+  if(!exercises.length){ box.innerHTML='<div class="empty">'+t('noExercises')+'</div>'; return; }
   exercises.forEach(name=>{
     const count = workouts.filter(w=>w.exercise===name).length;
     const div = document.createElement('div');
     div.className='list-item';
-    div.innerHTML = `<div><span class="name">${escapeHtml(name)}</span> <span class="badge">${count} sessions</span></div>`;
+    const badgeTxt = count===0 ? '' : count===1 ? t('sessionsBadge1') : t('sessionsBadge').replace('{n}', count);
+    div.innerHTML = `<div><span class="name">${escapeHtml(name)}</span>${badgeTxt?' <span class="badge">'+badgeTxt+'</span>':''}</div>`;
     const del = document.createElement('button');
     del.className='btn small danger'; del.textContent='✕';
     del.onclick=()=>{
-      if(count>0){ if(!confirm(`"${name}" has ${count} logged sessions. Delete exercise anyway? (History is kept)`)) return; }
+      if(count>0){ if(!confirm(t('confirmDelete').replace('{name}', name).replace('{n}', count))) return; }
       exercises = exercises.filter(e=>e!==name); DB.set('exercises',exercises);
       renderExerciseChips(document.getElementById('exerciseSearch').value); renderExerciseLibrary();
     };
@@ -300,9 +365,9 @@ function startSession(name){
   const last = workouts.filter(w=>w.exercise===name).sort((a,b)=>b.date.localeCompare(a.date))[0];
   const sumEl = document.getElementById('lastTimeSummary');
   if(last){
-    sumEl.textContent = 'Last time ('+fmtDate(last.date)+'): ' +
-      last.sets.map(s=>s.w+'kg×'+s.reps).join(', ') + (last.notes? ' — '+last.notes : '');
-  } else sumEl.textContent = 'First time logging this exercise 💪';
+    sumEl.textContent = t('lastTime').replace('{d}', fmtDate(last.date)) +
+      last.sets.map(s=>s.w+t('kgUnit')+'×'+s.reps).join(', ') + (last.notes? ' — '+last.notes : '');
+  } else sumEl.textContent = t('firstTime');
   document.getElementById('setsContainer').innerHTML='';
   // prefill with last time's weights
   if(last) last.sets.forEach(s=>addSetRow(s.w, s.reps)); else addSetRow();
@@ -312,8 +377,8 @@ function startSession(name){
 function addSetRow(w='', reps=''){
   const div = document.createElement('div');
   div.className='setrow';
-  div.innerHTML = `<input type="number" inputmode="decimal" step="0.5" placeholder="kg" value="${w}">
-    <input type="number" inputmode="numeric" placeholder="reps" value="${reps}">
+  div.innerHTML = `<input type="number" inputmode="decimal" step="0.5" placeholder="${t('kgPh')}" value="${w}">
+    <input type="number" inputmode="numeric" placeholder="${t('repsPh')}" value="${reps}">
     <button class="delset" onclick="this.parentNode.remove()">✕</button>`;
   document.getElementById('setsContainer').appendChild(div);
 }
@@ -326,11 +391,11 @@ function saveWorkout(){
     const reps = parseInt(r.children[1].value) || 0;
     if(w>0 || reps>0) sets.push({w, reps});
   });
-  if(!sets.length){ toast('Add at least one set'); return; }
+  if(!sets.length){ toast(t('needSet')); return; }
   workouts.push({id:uid(), date:todayStr(), ts:Date.now(), exercise:session.exercise,
     sets, notes:document.getElementById('workoutNotes').value.trim()});
   DB.set('workouts', workouts);
-  toast('Workout saved ✓');
+  toast(t('savedWorkout'));
   cancelSession();
   renderExerciseLibrary();
 }
@@ -345,7 +410,7 @@ function renderHistory(){
   const box = document.getElementById('historyList');
   box.innerHTML='';
   const sorted = [...workouts].sort((a,b)=>b.ts-a.ts);
-  if(!sorted.length){ box.innerHTML='<div class="empty">No workouts logged yet</div>'; return; }
+  if(!sorted.length){ box.innerHTML='<div class="empty">'+t('noWorkouts')+'</div>'; return; }
   let lastDate='';
   sorted.forEach(w=>{
     const d = fmtDate(w.date);
@@ -358,8 +423,8 @@ function renderHistory(){
     div.className='list-item history-entry';
     const totalVol = w.sets.reduce((s,x)=>s+x.w*x.reps,0);
     div.innerHTML = `<div><span class="name">${escapeHtml(w.exercise)}</span>
-      <div class="set-summary">${w.sets.map(s=>s.w+'kg×'+s.reps).join(' · ')}${w.notes?'<br>📝 '+escapeHtml(w.notes):''}</div></div>
-      <span class="badge">${totalVol} kg vol</span>`;
+      <div class="set-summary">${w.sets.map(s=>s.w+t('kgUnit')+'×'+s.reps).join(' · ')}${w.notes?'<br>📝 '+escapeHtml(w.notes):''}</div></div>
+      <span class="badge">${t('kgBadge').replace('{n}', totalVol)}</span>`;
     box.appendChild(div);
   });
 }
@@ -368,22 +433,22 @@ function renderHistory(){
 function logBodyWeight(){
   const inp = document.getElementById('bodyWeightInput');
   const kg = parseFloat(inp.value);
-  if(!kg || kg<=0){ toast('Enter a valid weight'); return; }
+  if(!kg || kg<=0){ toast(t('invalidWeight')); return; }
   bodyLog.push({id:uid(), date:todayStr(), kg});
   DB.set('bodylog', bodyLog);
   inp.value='';
   renderBody();
-  toast('Logged '+kg+' kg ✓');
+  toast(t('loggedKg').replace('{n}', kg));
 }
 function renderBody(){
   const box = document.getElementById('bodyList');
   const sorted = [...bodyLog].sort((a,b)=>b.date.localeCompare(a.date));
   box.innerHTML='';
-  if(!sorted.length){ box.innerHTML='<div class="empty">No entries yet</div>'; }
+  if(!sorted.length){ box.innerHTML='<div class="empty">'+t('noEntries')+'</div>'; }
   sorted.forEach((e,i)=>{
     const div=document.createElement('div');
     div.className='list-item';
-    div.innerHTML=`<div><span class="name">${e.kg} kg</span> <span class="meta">${fmtDate(e.date)}</span></div>`;
+    div.innerHTML=`<div><span class="name">${e.kg} ${t('kgUnit')}</span> <span class="meta">${fmtDate(e.date)}</span></div>`;
     const del=document.createElement('button');
     del.className='btn small danger'; del.textContent='✕';
     del.onclick=()=>{ bodyLog=bodyLog.filter(x=>x.id!==e.id); DB.set('bodylog',bodyLog); renderBody(); };
@@ -392,12 +457,12 @@ function renderBody(){
   });
   // stats
   if(sorted.length){
-    document.getElementById('statCurrent').textContent = sorted[0].kg+' kg';
+    document.getElementById('statCurrent').textContent = sorted[0].kg+' '+t('kgUnit');
     const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-30);
     const older = sorted.filter(e=>new Date(e.date)<=cutoff);
     if(older.length){
       const diff = (sorted[0].kg - older[0].kg);
-      document.getElementById('statChange').textContent = (diff>0?'+':'')+diff.toFixed(1)+' kg';
+      document.getElementById('statChange').textContent = (diff>0?'+':'')+diff.toFixed(1)+' '+t('kgUnit');
       document.getElementById('statChange').style.color = diff>0 ? 'var(--gold)' : 'var(--accent)';
     } else document.getElementById('statChange').textContent='–';
   } else { document.getElementById('statCurrent').textContent='–'; document.getElementById('statChange').textContent='–'; }
@@ -413,7 +478,7 @@ function drawChart(){
   ctx.clearRect(0,0,W,H);
   if(data.length<2){
     ctx.fillStyle='#8b949e'; ctx.font='13px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(data.length? 'Log one more entry to see the trend' : 'Log your weight to see the trend', W/2, H/2);
+    ctx.fillText(data.length? t('chartOneMore') : t('chartLog'), W/2, H/2);
     return;
   }
   const pad=30;
@@ -444,7 +509,7 @@ window.addEventListener('resize', ()=>{ if(document.getElementById('view-body').
 /* ================= MACHINES ================= */
 function saveMachine(){
   const name=document.getElementById('machineName').value.trim();
-  if(!name){ toast('Enter a machine name'); return; }
+  if(!name){ toast(t('machineNameReq')); return; }
   machines.push({id:uid(), name,
     seat:document.getElementById('machineSeat').value.trim(),
     setting:document.getElementById('machineSetting').value.trim(),
@@ -452,17 +517,17 @@ function saveMachine(){
   DB.set('machines', machines);
   ['machineName','machineSeat','machineSetting','machineNotes'].forEach(id=>document.getElementById(id).value='');
   renderMachines();
-  toast('Machine saved ✓');
+  toast(t('machineSaved'));
 }
 function renderMachines(){
   const box=document.getElementById('machineList');
   box.innerHTML='';
-  if(!machines.length){ box.innerHTML='<div class="empty">No machines saved yet</div>'; return; }
+  if(!machines.length){ box.innerHTML='<div class="empty">'+t('noMachines')+'</div>'; return; }
   machines.forEach(m=>{
     const div=document.createElement('div');
     div.className='list-item';
     div.innerHTML=`<div><span class="name">${escapeHtml(m.name)}</span>
-      <div class="meta">${m.seat?'Seat height: '+escapeHtml(m.seat)+' &nbsp;':''}${m.setting?'Setting: '+escapeHtml(m.setting)+' &nbsp;':''}${m.notes?'📝 '+escapeHtml(m.notes):''}</div></div>`;
+      <div class="meta">${m.seat?t('seatMeta')+escapeHtml(m.seat)+' &nbsp;':''}${m.setting?t('settingMeta')+escapeHtml(m.setting)+' &nbsp;':''}${m.notes?'📝 '+escapeHtml(m.notes):''}</div></div>`;
     const del=document.createElement('button');
     del.className='btn small danger'; del.textContent='✕';
     del.onclick=()=>{ machines=machines.filter(x=>x.id!==m.id); DB.set('machines',machines); renderMachines(); };
@@ -479,7 +544,7 @@ function exportData(){
   a.href=URL.createObjectURL(blob);
   a.download='gymtrack-backup-'+todayStr()+'.json';
   a.click();
-  toast('Backup downloaded');
+  toast(t('backupDownloaded'));
 }
 function importData(inp){
   const file=inp.files[0]; if(!file) return;
@@ -492,8 +557,8 @@ function importData(inp){
       if(d.bodylog){ const ids=new Set(bodyLog.map(b=>b.id)); bodyLog.push(...d.bodylog.filter(b=>!ids.has(b.id))); DB.set('bodylog',bodyLog); }
       if(d.machines){ const ids=new Set(machines.map(m=>m.id)); machines.push(...d.machines.filter(m=>!ids.has(m.id))); DB.set('machines',machines); }
       renderExerciseChips(''); renderExerciseLibrary();
-      toast('Backup imported ✓');
-    }catch(e){ toast('Invalid backup file'); }
+      toast(t('backupImported'));
+    }catch(e){ toast(t('badBackup')); }
     inp.value='';
   };
   r.readAsText(file);
@@ -502,6 +567,7 @@ function importData(inp){
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ================= INIT ================= */
+applyLang();
 renderExerciseChips('');
 renderExerciseLibrary();
 if('serviceWorker' in navigator){
