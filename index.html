@@ -150,6 +150,11 @@
         <div class="stat"><div class="val" id="statStreak">–</div><div class="lbl" data-i18n="streakDays">Workout streak</div></div>
         <div class="stat"><div class="val" id="statWeek">–</div><div class="lbl" data-i18n="weeklySummary">Weekly summary</div></div>
       </div>
+      <div class="card">
+        <h2 data-i18n="goalTracker">Goals</h2>
+        <div id="goalList"></div>
+        <button class="btn small secondary" data-i18n="createGoal" onclick="openGoalModal()">+ Add goal</button>
+      </div>
       <h2 data-i18n="workoutHistory">Workout history</h2>
       <div id="historyList"></div>
     </div>
@@ -265,7 +270,11 @@ const STR = {
     prHistory:'Personal records', prMax:'Max weight',
     workoutTemplates:'Workout templates', createTemplate:'Create template', applyTemplate:'Apply template',
     quickWorkout:'Quick workout preset', lastExercise:'Last exercise',
-    goalTracker:'Goals', currentGoal:'Current goal', goalProgress:'Progress toward goal'
+    goalTracker:'Goals', currentGoal:'Current goal', goalProgress:'Progress toward goal',
+    goalWeight:'Goal weight', goalReps:'Goal reps', goalSets:'Goal sets',
+    goalName:'Goal name', goalWeightLabel:'Target weight', goalRepsLabel:'Target reps',
+    goalSetLabel:'Target sets',
+    goalNameReq:'Enter goal name', goalSaved:'Goal saved ✓', noGoals:'No goals yet'
   },
   uk: {
     tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
@@ -297,7 +306,11 @@ const STR = {
     workoutTemplates:'Шаблони тренувань', createTemplate:'Створити шаблон', applyTemplate:'Застосувати шаблон',
     templateNameReq:'Введіть назву шаблону', templateSaved:'Шаблон збережено ✓', noTemplates:'Ще немає шаблонів',
     quickWorkout:'Швидкий пресет тренування', lastExercise:'Остання вправа',
-    goalTracker:'Цілі', currentGoal:'Поточна ціль', goalProgress:'Прогрес до цілі'
+    goalTracker:'Цілі', currentGoal:'Поточна ціль', goalProgress:'Прогрес до цілі',
+    goalWeight:'Ціль вага', goalReps:'Ціль повторення', goalSets:'Ціль підходи',
+    goalName:'Назва цілі', goalWeightLabel:'Цільова вага', goalRepsLabel:'Цільова повторення',
+    goalSetLabel:'Цільова кількість підходів',
+    goalNameReq:'Введіть назву цілі', goalSaved:'Ціль збережено ✓', noGoals:'Ще немає цілей'
     restTimerBtn:'⏱ Таймер відпочиву', restTimerOn:'Таймер увімкнено', restTimerOff:'Таймер вимкнено',
     restStarted:'Таймер розпочато: {n} секунд',
     personalRecord:'Новий особистий рекорд!',
@@ -350,6 +363,7 @@ function switchTab(v){
   if(v==='body') renderBody();
   if(v==='machines') renderMachines();
   if(v==='workout') renderExerciseLibrary();
+  if(v==='history') renderGoals();
 }
 
 /* ================= EXERCISES ================= */
@@ -738,6 +752,51 @@ function applyTemplate(id){
   const tpl = templates.find(x=>x.id===id);
   if(!tpl) return;
   tpl.exercises.forEach(ex=>startSession(ex));
+}
+
+/* ================= GOALS ================= */
+let goals = DB.get('goals', []);  // {id, name, targetWeight, targetReps, targetSets}
+
+function openGoalModal(){
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `<h3>${t('goalName')}</h3>
+    <input id="goalNameInput" placeholder="e.g. Bench 100kg">
+    <label data-i18n="goalWeightLabel">${t('goalWeightLabel')}</label>
+    <input id="goalWeightInput" type="number" step="0.5" placeholder="kg">
+    <label data-i18n="goalRepsLabel">${t('goalRepsLabel')}</label>
+    <input id="goalRepsInput" type="number" step="1" placeholder="reps">
+    <label data-i18n="goalSetLabel">${t('goalSetLabel')}</label>
+    <input id="goalSetsInput" type="number" step="1" placeholder="sets">
+    <button class="btn" onclick="saveGoal()">Save ✓</button>
+    <button class="btn secondary" onclick="closeModal()">Cancel</button>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function saveGoal(){
+  const name = document.getElementById('goalNameInput').value.trim();
+  if(!name){ toast(t('goalNameReq')); return; }
+  const weight = parseFloat(document.getElementById('goalWeightInput').value) || 0;
+  const reps = parseInt(document.getElementById('goalRepsInput').value) || 0;
+  const sets = parseInt(document.getElementById('goalSetsInput').value) || 0;
+  goals.push({id:uid(), name, targetWeight:weight, targetReps:reps, targetSets:sets});
+  DB.set('goals', goals);
+  closeModal();
+  renderGoals();
+  toast(t('goalSaved'));
+}
+
+function renderGoals(){
+  const box = document.getElementById('goalList');
+  box.innerHTML='';
+  if(!goals.length){ box.innerHTML='<div class="empty">'+t('noGoals')+'</div>'; return; }
+  goals.forEach(g=>{
+    const div = document.createElement('div');
+    div.className='list-item';
+    const progress = `${t('goalProgress')} (${g.targetWeight} ${t('kgUnit')} × ${g.targetReps} × ${g.targetSets})`;
+    div.innerHTML=`<div><span class="name">${escapeHtml(g.name)}</span>
+      <div class="meta">${progress}</div></div>`;
+    box.appendChild(div);
+  });
 }
 
 /* ================= INIT ================= */
