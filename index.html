@@ -750,14 +750,14 @@ function renderTemplates(){
   const box = document.getElementById('templateList');
   box.innerHTML='';
   if(!templates.length){ box.innerHTML='<div class="empty">'+t('noTemplates')+'</div>'; return; }
-  templates.forEach(t=>{
+  templates.forEach(template=>{
     const div = document.createElement('div');
     div.className='list-item';
-    div.innerHTML=`<div><span class="name">${escapeHtml(t.name)}</span>
-      <span class="badge">${t.exercises.length} exercises</span></div>`;
+    div.innerHTML=`<div><span class="name">${escapeHtml(template.name)}</span>
+      <span class="badge">${template.exercises.length} exercises</span></div>`;
     const apply = document.createElement('button');
     apply.className='btn small'; apply.textContent='Apply';
-    apply.onclick=()=>applyTemplate(t.id);
+    apply.onclick=()=>applyTemplate(template.id);
     div.appendChild(apply);
     box.appendChild(div);
   });
@@ -804,11 +804,11 @@ function renderGoals(){
   const box = document.getElementById('goalList');
   box.innerHTML='';
   if(!goals.length){ box.innerHTML='<div class="empty">'+t('noGoals')+'</div>'; return; }
-  goals.forEach(g=>{
+  goals.forEach(goal=>{
     const div = document.createElement('div');
     div.className='list-item';
-    const progress = `${t('goalProgress')} (${g.targetWeight} ${t('kgUnit')} × ${g.targetReps} × ${g.targetSets})`;
-    div.innerHTML=`<div><span class="name">${escapeHtml(g.name)}</span>
+    const progress = `${t('goalProgress')} (${goal.targetWeight} ${t('kgUnit')} × ${goal.targetReps} × ${goal.targetSets})`;
+    div.innerHTML=`<div><span class="name">${escapeHtml(goal.name)}</span>
       <div class="meta">${progress}</div></div>`;
     box.appendChild(div);
   });
