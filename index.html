@@ -128,6 +128,7 @@
       <label style="margin-top:12px" data-i18n="notesLabel">Notes (seat height, feeling, machine #...)</label>
       <textarea id="workoutNotes" data-i18n-ph="notesPh" placeholder="e.g. seat at 5, foot on 3rd notch"></textarea>
       <button class="btn danger" data-i18n="cancelBtn" onclick="cancelSession()">Cancel session</button>
+  <button class="btn small secondary" id="restTimerBtn" style="margin-top:6px" data-i18n="restTimerBtn" onclick="toggleRestTimer()">⏱ Rest timer</button>
     </div>
 
     <div class="card">
@@ -139,6 +140,10 @@
   <!-- ============ HISTORY TAB ============ -->
   <section id="view-history" class="view">
     <div class="card">
+      <div class="stat-grid" style="margin-bottom:12px;">
+        <div class="stat"><div class="val" id="statStreak">–</div><div class="lbl" data-i18n="streakDays">Workout streak</div></div>
+        <div class="stat"><div class="val" id="statWeek">–</div><div class="lbl" data-i18n="weeklySummary">Weekly summary</div></div>
+      </div>
       <h2 data-i18n="workoutHistory">Workout history</h2>
       <div id="historyList"></div>
     </div>
@@ -233,8 +238,22 @@ const STR = {
     typeNameFirst:'Type a name first', alreadyExists:'Already exists — opening it', added:'Added "{n}"',
     needSet:'Add at least one set', savedWorkout:'Workout saved ✓', invalidWeight:'Enter a valid weight', loggedKg:'Logged {n} kg ✓',
     chartOneMore:'Log one more entry to see the trend', chartLog:'Log your weight to see the trend',
+    restTimerBtn:'⏱ Rest timer', restTimerOn:'Rest timer ON', restTimerOff:'Rest timer OFF',
+    restStarted:'Rest timer started: {n} seconds',
+    personalRecord:'New personal record!',
+    streakDays:'Workout streak', streakCount:'{n} days', streakReset:'Streak reset',
+    weeklySummary:'Weekly summary', weeklyWorkouts:'{n} workouts this week',
     machineNameReq:'Enter a machine name', machineSaved:'Machine saved ✓', seatMeta:'Seat height: ', settingMeta:'Setting: ',
-    backupDownloaded:'Backup downloaded', backupImported:'Backup imported ✓', badBackup:'Invalid backup file'
+    backupDownloaded:'Backup downloaded', backupImported:'Backup imported ✓', badBackup:'Invalid backup file',
+    setNo:'Set {n}', emptySet:'blank',
+    deleteEntry:'Delete this entry?', editEntry:'Edit entry', saveEntry:'Save ✓', cancelEdit:'Cancel',
+    editWorkout:'Edit workout', saveWorkoutEdit:'Save changes ✓', editWorkoutBtn:'Edit', deleteWorkoutBtn:'Delete',
+    editMachine:'Edit machine', saveMachineEdit:'Save changes ✓',
+    streakDays:'Workout streak', streakCount:'{n} days', streakReset:'Streak reset',
+    weeklySummary:'Weekly summary', weeklyWorkouts:'{n} workouts this week',
+    totalVolume:'Total volume', workoutsCount:'Workouts', last7d:'Last 7 days', avgSets:'Avg sets',
+    totalVolBadge:'{n} kg', lastWorkout:'Last workout: {d}',
+    invalidReps:'Reps must be 1 or more'
   },
   uk: {
     tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
@@ -258,7 +277,13 @@ const STR = {
     needSet:'Додайте хоча б один підхід', savedWorkout:'Тренування збережено ✓', invalidWeight:'Введіть коректну вагу', loggedKg:'Записано {n} кг ✓',
     chartOneMore:'Запишіть ще один запис, щоб побачити динаміку', chartLog:'Запишіть вагу, щоб побачити динаміку',
     machineNameReq:'Введіть назву тренажера', machineSaved:'Тренажер збережено ✓', seatMeta:'Висота сидіння: ', settingMeta:'Налаштування: ',
-    backupDownloaded:'Резервну копію завантажено', backupImported:'Резервну копію імпортовано ✓', badBackup:'Невірний файл резервної копії'
+    backupDownloaded:'Резервну копію завантажено', backupImported:'Резервну копію імпортовано ✓', badBackup:'Невірний файл резервної копії',
+    restTimerBtn:'⏱ Таймер відпочиву', restTimerOn:'Таймер увімкнено', restTimerOff:'Таймер вимкнено',
+    restStarted:'Таймер розпочато: {n} секунд',
+    personalRecord:'Новий особистий рекорд!',
+    progressStreak:'Серіє тренувань',
+    streakDays:'Серіє тренувань', streakCount:'{n} дн', streakReset:'Серіє скинуто',
+    weeklySummary:'Тижневий підсумок', weeklyWorkouts:'{n} тренувань за тиждень'
   }
 };
 function t(key){ return STR[lang][key] ?? key; }
@@ -392,6 +417,13 @@ function saveWorkout(){
     if(w>0 || reps>0) sets.push({w, reps});
   });
   if(!sets.length){ toast(t('needSet')); return; }
+  const maxWeight = Math.max(...sets.map(s=>s.w));
+  const prevPRs = DB.get('prs', {});
+  if(maxWeight > 0 && (!prevPRs[session.exercise] || maxWeight > (prevPRs[session.exercise].max || 0))){
+    prevPRs[session.exercise] = {max:maxWeight, date:todayStr()};
+    DB.set('prs', prevPRs);
+    toast(t('personalRecord').replace('{n}', maxWeight));
+  }
   workouts.push({id:uid(), date:todayStr(), ts:Date.now(), exercise:session.exercise,
     sets, notes:document.getElementById('workoutNotes').value.trim()});
   DB.set('workouts', workouts);
@@ -406,8 +438,29 @@ function cancelSession(){
 }
 
 /* ================= HISTORY ================= */
+function calcStreak(){
+  const dates = [...new Set(workouts.map(w=>w.date))].sort((a,b)=>b.localeCompare(a));
+  if(!dates.length) return 0;
+  let streak = 0;
+  const d = new Date();
+  for(let i=0; i<365; i++){
+    d.setDate(d.getDate()-i);
+    const ds = d.toISOString().slice(0,10);
+    if(dates.includes(ds)) streak++;
+    else if(i>0) break;
+  }
+  return streak;
+}
+function calcWeek(){
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate()-7);
+  return workouts.filter(w=>new Date(w.date) >= cutoff).length;
+}
 function renderHistory(){
   const box = document.getElementById('historyList');
+  document.getElementById('statStreak').textContent = calcStreak() ? calcStreak()+' '+t('streakCount').replace('{n}', calcStreak()) : '–';
+  const weekCount = calcWeek();
+  document.getElementById('statWeek').textContent = weekCount ? t('weeklyWorkouts').replace('{n}', weekCount) : '–';
   box.innerHTML='';
   const sorted = [...workouts].sort((a,b)=>b.ts-a.ts);
   if(!sorted.length){ box.innerHTML='<div class="empty">'+t('noWorkouts')+'</div>'; return; }
@@ -505,6 +558,45 @@ function drawChart(){
   data.forEach((d,i)=>{ ctx.beginPath(); ctx.arc(x(i),y(d.kg),2.5,0,7); ctx.fill(); });
 }
 window.addEventListener('resize', ()=>{ if(document.getElementById('view-body').classList.contains('active')) drawChart(); });
+
+/* ================= REST TIMER ================= */
+let restInterval = null;
+let restSeconds = 0;
+
+function toggleRestTimer(){
+  const btn = document.getElementById('restTimerBtn');
+  if(restInterval){
+    clearInterval(restInterval);
+    restInterval = null;
+    btn.textContent = t('restTimerBtn');
+    toast(t('restTimerOff'));
+  } else {
+    restSeconds = parseInt(localStorage.getItem('gt_restDuration') || 60);
+    btn.textContent = t('restTimerOn').replace('{n}', restSeconds);
+    toast(t('restStarted').replace('{n}', restSeconds));
+    restInterval = setInterval(()=>{
+      restSeconds--;
+      if(restSeconds <= 0){
+        clearInterval(restInterval);
+        restInterval = null;
+        btn.textContent = t('restTimerBtn');
+        toast('🎉 Rest complete!');
+      } else {
+        btn.textContent = `⏱ ${restSeconds}s`;
+      }
+    }, 1000);
+  }
+}
+
+/* ================= PERSONAL RECORDS ================= */
+function checkPersonalRecord(exerciseName, weight){
+  const existingPRs = DB.get('prs', {});
+  if(!existingPRs[exerciseName] || weight > (existingPRs[exerciseName].max || 0)){
+    existingPRs[exerciseName] = {max: weight, date: todayStr()};
+    DB.set('prs', existingPRs);
+    toast(t('personalRecord').replace('{n}', weight));
+  }
+}
 
 /* ================= MACHINES ================= */
 function saveMachine(){
