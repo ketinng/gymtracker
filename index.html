@@ -116,6 +116,11 @@
       <div id="exerciseChips" style="margin-top:10px;"></div>
     </div>
 
+    <div class="card">
+      <h2 data-i18n="workoutTemplates">Workout templates</h2>
+      <div id="templateList"></div>
+    </div>
+
     <div class="card" id="sessionCard" style="display:none">
       <h2 id="sessionTitle">Session</h2>
       <div class="set-summary" id="lastTimeSummary" style="margin-bottom:8px;"></div>
@@ -129,6 +134,7 @@
       <textarea id="workoutNotes" data-i18n-ph="notesPh" placeholder="e.g. seat at 5, foot on 3rd notch"></textarea>
       <button class="btn danger" data-i18n="cancelBtn" onclick="cancelSession()">Cancel session</button>
   <button class="btn small secondary" id="restTimerBtn" style="margin-top:6px" data-i18n="restTimerBtn" onclick="toggleRestTimer()">⏱ Rest timer</button>
+  <button class="btn small secondary" id="restConfigBtn" style="margin-top:6px" data-i18n="restTimerConfigBtn" onclick="openRestConfig()">⏱ Configure timer</button>
     </div>
 
     <div class="card">
@@ -253,7 +259,13 @@ const STR = {
     weeklySummary:'Weekly summary', weeklyWorkouts:'{n} workouts this week',
     totalVolume:'Total volume', workoutsCount:'Workouts', last7d:'Last 7 days', avgSets:'Avg sets',
     totalVolBadge:'{n} kg', lastWorkout:'Last workout: {d}',
-    invalidReps:'Reps must be 1 or more'
+    invalidReps:'Reps must be 1 or more',
+    restTimerConfig:'Rest duration', restTimerConfigBtn:'⏱ Configure timer',
+    restTimerDefault:'60 seconds', restTimerCustom:'Custom duration',
+    prHistory:'Personal records', prMax:'Max weight',
+    workoutTemplates:'Workout templates', createTemplate:'Create template', applyTemplate:'Apply template',
+    quickWorkout:'Quick workout preset', lastExercise:'Last exercise',
+    goalTracker:'Goals', currentGoal:'Current goal', goalProgress:'Progress toward goal'
   },
   uk: {
     tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
@@ -278,6 +290,14 @@ const STR = {
     chartOneMore:'Запишіть ще один запис, щоб побачити динаміку', chartLog:'Запишіть вагу, щоб побачити динаміку',
     machineNameReq:'Введіть назву тренажера', machineSaved:'Тренажер збережено ✓', seatMeta:'Висота сидіння: ', settingMeta:'Налаштування: ',
     backupDownloaded:'Резервну копію завантажено', backupImported:'Резервну копію імпортовано ✓', badBackup:'Невірний файл резервної копії',
+    invalidReps:'Повторення має бути ≥1',
+    restTimerConfig:'Тривалість відпочиву', restTimerConfigBtn:'⏱ Налаштувати таймер',
+    restTimerDefault:'60 секунд', restTimerCustom:'Власна тривалість',
+    prHistory:'Особисті рекорди', prMax:'Максимальна вага',
+    workoutTemplates:'Шаблони тренувань', createTemplate:'Створити шаблон', applyTemplate:'Застосувати шаблон',
+    templateNameReq:'Введіть назву шаблону', templateSaved:'Шаблон збережено ✓', noTemplates:'Ще немає шаблонів',
+    quickWorkout:'Швидкий пресет тренування', lastExercise:'Остання вправа',
+    goalTracker:'Цілі', currentGoal:'Поточна ціль', goalProgress:'Прогрес до цілі'
     restTimerBtn:'⏱ Таймер відпочиву', restTimerOn:'Таймер увімкнено', restTimerOff:'Таймер вимкнено',
     restStarted:'Таймер розпочато: {n} секунд',
     personalRecord:'Новий особистий рекорд!',
@@ -562,6 +582,30 @@ window.addEventListener('resize', ()=>{ if(document.getElementById('view-body').
 /* ================= REST TIMER ================= */
 let restInterval = null;
 let restSeconds = 0;
+let restDuration = DB.get('restDuration', 60);
+
+function openRestConfig(){
+  const modal = document.getElementById('modalContent');
+  modal.innerHTML = `<h3>${t('restTimerConfig')}</h3>
+    <label>Current default: ${restDuration} ${t('restTimerDefault')}</label>
+    <input type="number" id="restDurationInput" value="${restDuration}" placeholder="${t('restTimerCustom')}" step="10">
+    <button class="btn" onclick="saveRestDuration()">Save ✓</button>
+    <button class="btn secondary" onclick="closeModal()">Cancel</button>`;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function saveRestDuration(){
+  const val = document.getElementById('restDurationInput').value;
+  const secs = parseInt(val);
+  if(secs > 0 && secs <= 600){
+    restDuration = secs;
+    DB.set('restDuration', restDuration);
+    closeModal();
+    toast(t('restTimerCustom').replace('{n', restDuration));
+  } else {
+    toast('Invalid duration');
+  }
+}
 
 function toggleRestTimer(){
   const btn = document.getElementById('restTimerBtn');
@@ -571,7 +615,7 @@ function toggleRestTimer(){
     btn.textContent = t('restTimerBtn');
     toast(t('restTimerOff'));
   } else {
-    restSeconds = parseInt(localStorage.getItem('gt_restDuration') || 60);
+    restSeconds = restDuration;
     btn.textContent = t('restTimerOn').replace('{n}', restSeconds);
     toast(t('restStarted').replace('{n}', restSeconds));
     restInterval = setInterval(()=>{
@@ -657,6 +701,44 @@ function importData(inp){
 }
 
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= TEMPLATES ================= */
+let templates = DB.get('templates', []);  // {id, name, exercises:[{name, sets}]})
+
+function saveTemplate(){
+  const name = document.getElementById('templateName').value.trim();
+  if(!name){ toast(t('templateNameReq')); return; }
+  // capture current session or last workout for template
+  const exercises = session ? [session.exercise] : [];
+  templates.push({id:uid(), name, exercises});
+  DB.set('templates', templates);
+  document.getElementById('templateName').value='';
+  renderTemplates();
+  toast(t('templateSaved'));
+}
+
+function renderTemplates(){
+  const box = document.getElementById('templateList');
+  box.innerHTML='';
+  if(!templates.length){ box.innerHTML='<div class="empty">'+t('noTemplates')+'</div>'; return; }
+  templates.forEach(t=>{
+    const div = document.createElement('div');
+    div.className='list-item';
+    div.innerHTML=`<div><span class="name">${escapeHtml(t.name)}</span>
+      <span class="badge">${t.exercises.length} exercises</span></div>`;
+    const apply = document.createElement('button');
+    apply.className='btn small'; apply.textContent='Apply';
+    apply.onclick=()=>applyTemplate(t.id);
+    div.appendChild(apply);
+    box.appendChild(div);
+  });
+}
+
+function applyTemplate(id){
+  const tpl = templates.find(x=>x.id===id);
+  if(!tpl) return;
+  tpl.exercises.forEach(ex=>startSession(ex));
+}
 
 /* ================= INIT ================= */
 applyLang();
