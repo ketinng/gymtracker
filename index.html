@@ -119,6 +119,9 @@
 
     <div class="card">
       <h2 data-i18n="workoutTemplates">Workout templates</h2>
+      <label data-i18n="templateNameLabel">Template name</label>
+      <input id="templateName" placeholder="e.g. Chest Day, Full Body">
+      <button class="btn small secondary" data-i18n="createTemplate" onclick="saveTemplate()">+ Save template</button>
       <div id="templateList"></div>
     </div>
 
@@ -270,7 +273,7 @@ const STR = {
     restTimerDefault:'60 seconds', restTimerCustom:'Custom duration',
     prHistory:'Personal records', prMax:'Max weight',
     workoutTemplates:'Workout templates', createTemplate:'Create template', applyTemplate:'Apply template',
-    quickWorkout:'Quick workout preset', lastExercise:'Last exercise',
+    templateNameLabel:'Template name', quickWorkout:'Quick workout preset', lastExercise:'Last exercise',
     goalTracker:'Goals', currentGoal:'Current goal', goalProgress:'Progress toward goal',
     goalWeight:'Goal weight', goalReps:'Goal reps', goalSets:'Goal sets',
     goalName:'Goal name', goalWeightLabel:'Target weight', goalRepsLabel:'Target reps',
@@ -307,8 +310,8 @@ const STR = {
     restTimerDefault:'60 секунд', restTimerCustom:'Власна тривалість',
     prHistory:'Особисті рекорди', prMax:'Максимальна вага',
     workoutTemplates:'Шаблони тренувань', createTemplate:'Створити шаблон', applyTemplate:'Застосувати шаблон',
-    templateNameReq:'Введіть назву шаблону', templateSaved:'Шаблон збережено ✓', noTemplates:'Ще немає шаблонів',
-    quickWorkout:'Швидкий пресет тренування', lastExercise:'Остання вправа',
+    templateNameReq:'Введіть назву шаблону', templateNameLabel:'Назва шаблону', templateSaved:'Шаблон збережено ✓', noTemplates:'Ще немає шаблонів',
+    createTemplate:'Створити шаблон', quickWorkout:'Швидкий пресет тренування', lastExercise:'Остання вправа',
     goalTracker:'Цілі', currentGoal:'Поточна ціль', goalProgress:'Прогрес до цілі',
     goalWeight:'Ціль вага', goalReps:'Ціль повторення', goalSets:'Ціль підходи',
     goalName:'Назва цілі', goalWeightLabel:'Цільова вага', goalRepsLabel:'Цільова повторення',
@@ -861,7 +864,7 @@ document.getElementById('modalBg').addEventListener('keydown', e=>{
 // Quick keyboard shortcuts for common actions
 document.addEventListener('keydown', e=>{
   if(e.ctrlKey && e.key==='w') { saveWorkout(); e.preventDefault(); }
-  if(e.ctrlKey && e.key==='s') { saveSession(); e.preventDefault(); }
+  if(e.ctrlKey && e.key==='s') { saveMachine(); e.preventDefault(); }
 });
 </script>
 </body>
