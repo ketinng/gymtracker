@@ -97,6 +97,7 @@
   </div>
   <div class="row" style="flex:0 0 auto;">
     <button class="btn small secondary" id="langBtn" onclick="toggleLang()">UK</button>
+    <button class="btn small secondary" id="themeBtn" data-i18n="themeToggleBtn" onclick="toggleTheme()">🌓 Theme</button>
     <button class="btn small secondary" data-i18n="export" onclick="exportData()">Export</button>
     <button class="btn small secondary" data-i18n="importBtn" onclick="document.getElementById('importFile').click()">Import</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
@@ -275,7 +276,8 @@ const STR = {
     goalName:'Goal name', goalWeightLabel:'Target weight', goalRepsLabel:'Target reps',
     goalSetLabel:'Target sets',
     goalNameReq:'Enter goal name', goalSaved:'Goal saved ✓', noGoals:'No goals yet',
-    escapeHint:'Press ESC to close', ctrlWHint:'Ctrl+W saves workout'
+    escapeHint:'Press ESC to close', ctrlWHint:'Ctrl+W saves workout',
+    themeToggleBtn:'🌓 Toggle theme', darkTheme:'Dark', lightTheme:'Light', themeSaved:'Theme preference saved'
   },
   uk: {
     tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
@@ -318,7 +320,10 @@ const STR = {
     personalRecord:'Новий особистий рекорд!',
     progressStreak:'Серіє тренувань',
     streakDays:'Серіє тренувань', streakCount:'{n} дн', streakReset:'Серіє скинуто',
-    weeklySummary:'Тижневий підсумок', weeklyWorkouts:'{n} тренувань за тиждень'
+    weeklySummary:'Тижневий підсумок', weeklyWorkouts:'{n} тренувань за тиждень',
+    goalNameReq:'Введіть назву цілі', goalSaved:'Ціль збережено ✓', noGoals:'Ще немає цілей',
+    escapeHint:'Натисніть ESC для закриття', ctrlWHint:'Ctrl+W зберігає тренування',
+    themeToggleBtn:'🌓 Переключити тему', darkTheme:'Темна', lightTheme:'Світна', themeSaved:'Налаштування темы збережено'
   }
 };
 function t(key){ return STR[lang][key] ?? key; }
@@ -805,6 +810,39 @@ function renderGoals(){
     box.appendChild(div);
   });
 }
+
+/* ================= THEME ================= */
+let themeMode = DB.get('themeMode', 'dark');  // 'dark' or 'light'
+
+function toggleTheme(){
+  themeMode = themeMode==='dark' ? 'light' : 'dark';
+  DB.set('themeMode', themeMode);
+  applyTheme();
+  document.getElementById('themeBtn').textContent = themeMode==='light' ? t('lightTheme') : t('darkTheme');
+  toast(t('themeSaved'));
+}
+
+function applyTheme(){
+  const style = document.createElement('style');
+  if(themeMode==='light'){
+    style.textContent = `
+      :root{
+        --bg:#f0f2f5; --card:#ffffff; --card2:#e8eaed; --border:#d0d3d6;
+        --text:#1a1a1a; --muted:#666; --accent:#28a745; --accent2:#0066cc;
+        --danger:#dc3545; --gold:#ffc107;
+      }`;
+  } else {
+    style.textContent = `
+      :root{
+        --bg:#0d1117; --card:#161b22; --card2:#1c2330; --border:#2d333b;
+        --text:#e6edf3; --muted:#8b949e; --accent:#3fb950; --accent2:#58a6ff;
+        --danger:#f85149; --gold:#d29922;
+      }`;
+  }
+  document.head.appendChild(style);
+}
+
+applyTheme();
 
 /* ================= INIT ================= */
 applyLang();
