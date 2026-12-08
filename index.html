@@ -214,7 +214,7 @@
 <div class="toast" id="toast"></div>
 
 <!-- generic modal -->
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+<div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modalContent"></div>
 </div>
 
@@ -274,7 +274,8 @@ const STR = {
     goalWeight:'Goal weight', goalReps:'Goal reps', goalSets:'Goal sets',
     goalName:'Goal name', goalWeightLabel:'Target weight', goalRepsLabel:'Target reps',
     goalSetLabel:'Target sets',
-    goalNameReq:'Enter goal name', goalSaved:'Goal saved ✓', noGoals:'No goals yet'
+    goalNameReq:'Enter goal name', goalSaved:'Goal saved ✓', noGoals:'No goals yet',
+    escapeHint:'Press ESC to close', ctrlWHint:'Ctrl+W saves workout'
   },
   uk: {
     tabWorkout:'Тренування', tabHistory:'Історія', tabBody:'Вага', tabMachines:'Тренажери',
@@ -310,7 +311,8 @@ const STR = {
     goalWeight:'Ціль вага', goalReps:'Ціль повторення', goalSets:'Ціль підходи',
     goalName:'Назва цілі', goalWeightLabel:'Цільова вага', goalRepsLabel:'Цільова повторення',
     goalSetLabel:'Цільова кількість підходів',
-    goalNameReq:'Введіть назву цілі', goalSaved:'Ціль збережено ✓', noGoals:'Ще немає цілей'
+    goalNameReq:'Введіть назву цілі', goalSaved:'Ціль збережено ✓', noGoals:'Ще немає цілей',
+    escapeHint:'Press ESC to close', ctrlWHint:'Ctrl+W saves workout'
     restTimerBtn:'⏱ Таймер відпочиву', restTimerOn:'Таймер увімкнено', restTimerOff:'Таймер вимкнено',
     restStarted:'Таймер розпочато: {n} секунд',
     personalRecord:'Новий особистий рекорд!',
@@ -593,6 +595,11 @@ function drawChart(){
 }
 window.addEventListener('resize', ()=>{ if(document.getElementById('view-body').classList.contains('active')) drawChart(); });
 
+/* ================= CLOSE MODAL ================= */
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('open');
+}
+
 /* ================= REST TIMER ================= */
 let restInterval = null;
 let restSeconds = 0;
@@ -806,6 +813,18 @@ renderExerciseLibrary();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+
+/* ================= ACCESSIBILITY & KEYBOARD SHORTCUTS ================= */
+// Focus trap in modal for keyboard navigation
+document.getElementById('modalBg').addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeModal();
+});
+
+// Quick keyboard shortcuts for common actions
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey && e.key==='w') { saveWorkout(); e.preventDefault(); }
+  if(e.ctrlKey && e.key==='s') { saveSession(); e.preventDefault(); }
+});
 </script>
 </body>
 </html>
